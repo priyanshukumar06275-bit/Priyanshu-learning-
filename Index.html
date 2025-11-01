@@ -1,0 +1,129 @@
+import React, { useState } from "react";
+
+const SAMPLE_COURSES = [ { id: 1, title: "Basic Biology: Cells & Tissues", level: "Beginner", lessons: [ { id: 1, title: "Introduction to Cells", content: "Cells are the basic units of life..." }, { id: 2, title: "Cell Organelles", content: "Nucleus, mitochondria, ribosomes..." }, ], quiz: { questions: [ { q: "Which organelle is called the powerhouse of the cell?", choices: ["Nucleus", "Mitochondria", "Ribosome", "Golgi"], ans: 1, }, ], }, }, { id: 2, title: "Intro to Chemistry: Atoms & Bonding", level: "Intermediate", lessons: [ { id: 1, title: "What is an Atom?", content: "Atoms are made of protons, neutrons, electrons..." }, { id: 2, title: "Ionic vs Covalent Bonds", content: "Ionic bond = transfer of electrons..." }, ], quiz: { questions: [ { q: "Which particle has a negative charge?", choices: ["Proton", "Neutron", "Electron", "Nucleus"], ans: 2, }, ], }, }, ];
+
+function IconLogo() { return ( <div className="flex items-center space-x-2"> <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">P</div> <div className="text-lg font-semibold">Priyanshu Learning</div> </div> ); }
+
+function CourseCard({ course, onOpen }) { return ( <div className="bg-white shadow-md rounded-2xl p-4 hover:shadow-lg transition cursor-pointer"> <div className="flex items-center justify-between"> <div> <h3 className="text-xl font-semibold">{course.title}</h3> <p className="text-sm text-gray-500">{course.level}</p> </div> <div> <button onClick={() => onOpen(course)} className="px-3 py-1 rounded-lg border border-indigo-500 text-indigo-600 text-sm" > Open </button> </div> </div> <div className="mt-3 text-sm text-gray-600"> {course.lessons.length} lessons • {course.quiz.questions.length} quiz Q </div> </div> ); }
+
+function LessonView({ lesson }) { if (!lesson) return null; return ( <div> <h4 className="text-lg font-semibold">{lesson.title}</h4> <p className="mt-2 text-gray-700 whitespace-pre-line">{lesson.content}</p> </div> ); }
+
+function Quiz({ quiz }) { const [idx, setIdx] = useState(0); const [score, setScore] = useState(0); const [done, setDone] = useState(false); const [selected, setSelected] = useState(null);
+
+if (!quiz) return null; const q = quiz.questions[idx];
+
+function submit() { if (selected === null) return; if (selected === q.ans) setScore((s) => s + 1); const next = idx + 1; setSelected(null); if (next >= quiz.questions.length) setDone(true); else setIdx(next); }
+
+return ( <div className="bg-white p-4 rounded-2xl shadow-sm"> {!done ? ( <div> <div className="text-sm text-gray-500">Question {idx + 1} of {quiz.questions.length}</div> <div className="mt-2 font-medium">{q.q}</div> <div className="mt-3 grid grid-cols-1 gap-2"> {q.choices.map((c, i) => ( <button key={i} onClick={() => setSelected(i)} className={text-left p-2 rounded-lg border ${selected === i ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200'}} > {c} </button> ))} </div> <div className="mt-3 flex justify-end"> <button onClick={submit} className="px-4 py-1 rounded-lg bg-indigo-600 text-white">Submit</button> </div> </div> ) : ( <div className="text-center"> <div className="text-2xl font-bold">Your Score</div> <div className="text-4xl mt-2">{score} / {quiz.questions.length}</div> <div className="mt-3 text-sm text-gray-600">Great job! You can retry the quiz to improve.</div> </div> )} </div> ); }
+
+export default function LearningSite() { const [tab, setTab] = useState('home'); const [courses] = useState(SAMPLE_COURSES); const [activeCourse, setActiveCourse] = useState(null); const [activeLesson, setActiveLesson] = useState(null);
+
+function openCourse(c) { setActiveCourse(c); setActiveLesson(c.lessons[0]); setTab('course'); }
+
+return ( <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 p-6"> <header className="max-w-6xl mx-auto flex items-center justify-between mb-6"> <IconLogo /> <nav className="space-x-4"> <button onClick={() => setTab('home')} className={px-3 py-2 rounded-lg ${tab==='home'?'bg-indigo-600 text-white':'text-gray-700'}}>Home</button> <button onClick={() => setTab('courses')} className={px-3 py-2 rounded-lg ${tab==='courses'?'bg-indigo-600 text-white':'text-gray-700'}}>Courses</button> <button onClick={() => setTab('about')} className={px-3 py-2 rounded-lg ${tab==='about'?'bg-indigo-600 text-white':'text-gray-700'}}>About</button> </nav> </header>
+
+<main className="max-w-6xl mx-auto">
+    {tab === 'home' && (
+      <section className="mb-8">
+        <div className="bg-white rounded-3xl p-8 shadow-md">
+          <h1 className="text-3xl font-bold">Welcome to Priyanshu Learning</h1>
+          <p className="mt-2 text-gray-600">A simple, clean learning website to browse courses, read lessons and take quick quizzes.</p>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {courses.slice(0,2).map(c => (
+              <div key={c.id} className="p-4 border rounded-lg">
+                <h3 className="font-semibold">{c.title}</h3>
+                <p className="text-sm text-gray-500">{c.level} • {c.lessons.length} lessons</p>
+                <div className="mt-3 flex space-x-2">
+                  <button onClick={() => openCourse(c)} className="px-3 py-1 rounded-lg bg-indigo-600 text-white">Start</button>
+                  <button onClick={() => setTab('courses')} className="px-3 py-1 rounded-lg border">Explore</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {tab === 'courses' && (
+      <section>
+        <h2 className="text-2xl font-semibold mb-4">All Courses</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {courses.map(c => (
+            <CourseCard key={c.id} course={c} onOpen={openCourse} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {tab === 'course' && activeCourse && (
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-md">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold">{activeCourse.title}</h2>
+              <div className="text-sm text-gray-500">{activeCourse.level} • {activeCourse.lessons.length} lessons</div>
+            </div>
+            <div>
+              <button onClick={() => { setActiveCourse(null); setTab('courses'); }} className="px-3 py-1 border rounded-lg">Back</button>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <LessonView lesson={activeLesson} />
+          </div>
+
+          <div className="mt-6">
+            <Quiz quiz={activeCourse.quiz} />
+          </div>
+        </div>
+
+        <aside className="bg-white p-4 rounded-2xl shadow-sm">
+          <h4 className="font-semibold">Lessons</h4>
+          <div className="mt-3 space-y-2">
+            {activeCourse.lessons.map(l => (
+              <button
+                key={l.id}
+                onClick={() => setActiveLesson(l)}
+                className={`w-full text-left p-2 rounded-lg ${activeLesson?.id===l.id ? 'bg-indigo-50 border border-indigo-200' : 'border border-gray-100'}`}
+              >
+                {l.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6">
+            <h5 className="font-semibold">Quick Actions</h5>
+            <div className="mt-2 space-y-2">
+              <button onClick={() => alert('Feature: Download PDF (placeholder)')} className="w-full px-3 py-2 rounded-lg border">Download PDF</button>
+              <button onClick={() => alert('Feature: Mark as complete (placeholder)')} className="w-full px-3 py-2 rounded-lg bg-indigo-600 text-white">Mark Complete</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    )}
+
+    {tab === 'about' && (
+      <section className="bg-white p-6 rounded-2xl shadow-md">
+        <h2 className="text-2xl font-semibold">About Priyanshu Learning</h2>
+        <p className="mt-2 text-gray-600">This is a demo single-file React learning site. Use it as a starter template for your own content. To publish: create a React app (Vite or Create React App), add Tailwind CSS, place this component as App.jsx and run.</p>
+
+        <div className="mt-4 text-sm text-gray-700">
+          <h4 className="font-semibold">Next steps</h4>
+          <ul className="list-disc pl-5 mt-2 space-y-1">
+            <li>Add authentication (Firebase/Auth0)</li>
+            <li>Save progress to backend (Supabase/Firebase)</li>
+            <li>Replace sample content with your course data</li>
+            <li>Localize to Hindi (we can help!)</li>
+          </ul>
+        </div>
+      </section>
+    )}
+  </main>
+
+  <footer className="max-w-6xl mx-auto mt-8 text-center text-sm text-gray-500">
+    © {new Date().getFullYear()} Priyanshu Learning — Built with ❤️ for learning
+  </footer>
+</div>
+
+); }
